@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tenet</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --primary: #1a3a6b; --primary-light: #e8eef7; --primary-mid: #2a5298;
+    --success: #2a7a4b; --success-bg: #e4f4ec;
+    --warning: #ba7517; --warning-bg: #faeeda;
+    --danger: #993c1d; --danger-bg: #faece7;
+    --bg: #f4f6fb; --surface: #ffffff; --surface2: #f0f4fa;
+    --border: rgba(26,58,107,0.12); --text: #1a2540; --text2: #5a6b8a; --text3: #8a9bb8;
+    --radius: 10px; --radius-lg: 16px; --shadow: 0 2px 12px rgba(26,58,107,0.10);
+  }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); display:flex; justify-content:center; align-items:flex-start; min-height:100vh; padding:20px; }
+  .phone-wrap { width:390px; min-height:700px; background:var(--surface); border-radius:28px; box-shadow:0 8px 40px rgba(26,58,107,0.18); overflow:hidden; position:relative; display:flex; flex-direction:column; }
+
+  /* SCREENS */
+  .screen { display:none; flex-direction:column; flex:1; min-height:700px; }
+  .screen.active { display:flex; }
+
+  /* TOPBAR */
+  .topbar { background:var(--primary); color:white; padding:16px 18px; display:flex; align-items:center; gap:12px; flex-shrink:0; }
+  .topbar h1 { font-size:17px; font-weight:600; flex:1; letter-spacing:0.3px; }
+  .topbar .back { cursor:pointer; font-size:22px; line-height:1; }
+  .topbar .icon-btn { font-size:22px; cursor:pointer; opacity:0.85; }
+  .logo-circle { width:36px; height:36px; border-radius:50%; background:rgba(255,255,255,0.18); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; }
+
+  /* CONTENT */
+  .content { flex:1; overflow-y:auto; padding:18px; background:var(--bg); }
+  .content::-webkit-scrollbar { width:4px; }
+  .content::-webkit-scrollbar-thumb { background:var(--border); border-radius:4px; }
+
+  /* BOTTOM NAV */
+  .bottom-nav { background:var(--surface); border-top:1px solid var(--border); display:flex; flex-shrink:0; }
+  .nav-btn { flex:1; padding:10px 4px 8px; text-align:center; cursor:pointer; font-size:11px; color:var(--text3); border:none; background:none; font-family:inherit; transition:color 0.2s; }
+  .nav-btn.active { color:var(--primary); }
+  .nav-btn i { display:block; font-size:22px; margin-bottom:3px; }
+
+  /* LOGIN */
+  .login-bg { flex:1; background:linear-gradient(160deg,#1a3a6b 0%,#2a5298 55%,#3a6cc0 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:40px 28px; }
+  .login-logo { width:88px; height:88px; border-radius:50%; background:rgba(255,255,255,0.15); border:2px solid rgba(255,255,255,0.3); display:flex; align-items:center; justify-content:center; color:white; font-size:14px; font-weight:700; text-align:center; line-height:1.3; margin-bottom:20px; }
+  .login-title { color:white; font-size:22px; font-weight:700; margin-bottom:6px; }
+  .login-sub { color:rgba(255,255,255,0.65); font-size:14px; margin-bottom:32px; }
+  .login-card { width:100%; background:white; border-radius:var(--radius-lg); padding:24px; box-shadow:0 4px 24px rgba(0,0,0,0.15); }
+
+  /* FORM FIELDS */
+  .field { margin-bottom:16px; }
+  .field label { font-size:12px; color:var(--text2); display:block; margin-bottom:6px; font-weight:500; }
+  .field input, .field select, .field textarea {
+    width:100%; padding:12px 14px; border:1.5px solid var(--border); border-radius:var(--radius);
+    font-size:14px; background:var(--surface2); color:var(--text); font-family:inherit; outline:none; transition:border 0.2s;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color:var(--primary); }
+  .field textarea { resize:vertical; min-height:72px; }
+  .field-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+  /* PHOTO UPLOAD */
+  .photo-upload { width:100%; aspect-ratio:1; max-width:110px; border:2px dashed var(--border); border-radius:var(--radius); display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; color:var(--text3); gap:6px; font-size:12px; background:var(--surface2); }
+  .photo-upload i { font-size:28px; }
+
+  /* BUTTONS */
+  .btn-primary { width:100%; padding:13px; background:var(--primary); color:white; border:none; border-radius:var(--radius); font-size:15px; font-weight:600; cursor:pointer; font-family:inherit; transition:background 0.2s; margin-bottom:10px; }
+  .btn-primary:hover { background:var(--primary-mid); }
+  .btn-outline { width:100%; padding:13px; background:transparent; color:var(--primary); border:1.5px solid var(--primary); border-radius:var(--radius); font-size:15px; font-weight:600; cursor:pointer; font-family:inherit; }
+  .btn-sm { padding:8px 16px; background:var(--primary); color:white; border:none; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; }
+  .btn-sm-outline { padding:8px 16px; background:transparent; color:var(--primary); border:1.5px solid var(--primary); border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; }
+
+  /* CARDS */
+  .card { background:var(--surface); border-radius:var(--radius-lg); border:1px solid var(--border); padding:16px 18px; box-shadow:var(--shadow); margin-bottom:14px; }
+
+  /* STATS */
+  .stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:18px; }
+  .stat-card { background:var(--surface); border-radius:var(--radius); padding:14px; border:1px solid var(--border); box-shadow:var(--shadow); }
+  .stat-card .s-label { font-size:11px; color:var(--text2); font-weight:500; margin-bottom:6px; text-transform:uppercase; letter-spacing:0.4px; }
+  .stat-card .s-value { font-size:22px; font-weight:700; color:var(--primary); }
+  .stat-card .s-sub { font-size:11px; color:var(--text3); margin-top:3px; }
+
+  /* TABS */
+  .tabs { display:flex; gap:4px; background:var(--surface2); border-radius:var(--radius); padding:4px; margin-bottom:16px; }
+  .tab { flex:1; padding:9px 4px; text-align:center; font-size:13px; cursor:pointer; border-radius:7px; color:var(--text2); border:none; background:none; font-family:inherit; transition:all 0.2s; }
+  .tab.active { background:var(--surface); color:var(--primary); font-weight:600; box-shadow:0 1px 4px rgba(26,58,107,0.12); }
+
+  /* LEVEL ROWS */
+  .level-row { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--border); }
+  .level-row:last-child { border-bottom:none; }
+  .level-badge { width:36px; height:36px; border-radius:50%; background:var(--primary-light); color:var(--primary); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex-shrink:0; }
+  .level-info { flex:1; }
+  .level-info .l-name { font-size:14px; color:var(--text); font-weight:500; }
+  .level-info .l-count { font-size:12px; color:var(--text3); margin-top:1px; }
+  .level-amt { font-size:14px; font-weight:700; color:var(--primary); }
+
+  .sec-title { font-size:12px; font-weight:700; color:var(--text2); text-transform:uppercase; letter-spacing:0.6px; margin-bottom:12px; }
+
+  /* BADGES */
+  .badge { display:inline-block; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:600; }
+  .badge-green { background:var(--success-bg); color:var(--success); }
+  .badge-blue { background:var(--primary-light); color:var(--primary); }
+  .badge-warn { background:var(--warning-bg); color:var(--warning); }
+
+  /* MENU ITEMS */
+  .menu-item { display:flex; align-items:center; gap:14px; padding:14px 16px; border-radius:var(--radius); cursor:pointer; background:var(--surface); border:1px solid var(--border); margin-bottom:8px; transition:background 0.15s; box-shadow:var(--shadow); }
+  .menu-item:hover { background:var(--primary-light); }
+  .menu-item .mi-icon { width:40px; height:40px; border-radius:var(--radius); background:var(--primary-light); color:var(--primary); display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+  .menu-item .mi-text { flex:1; }
+  .menu-item .mi-title { font-size:14px; color:var(--text); font-weight:600; }
+  .menu-item .mi-sub { font-size:12px; color:var(--text3); margin-top:2px; }
+  .menu-item .mi-arrow { font-size:18px; color:var(--text3); }
+
+  /* INCOME ROWS */
+  .income-row { display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-bottom:1px solid var(--border); }
+  .income-row:last-child { border-bottom:none; }
+  .income-row .ir-label { font-size:14px; color:var(--text); display:flex; align-items:center; gap:8px; }
+  .income-row .ir-icon { width:34px; height:34px; border-radius:8px; background:var(--primary-light); display:flex; align-items:center; justify-content:center; color:var(--primary); font-size:17px; }
+  .income-row .ir-val { font-size:15px; font-weight:700; color:var(--success); }
+
+  /* WALLET */
+  .wallet-card { background:linear-gradient(135deg,#1a3a6b 0%,#2a5298 100%); border-radius:var(--radius-lg); padding:22px; color:white; margin-bottom:18px; box-shadow:0 4px 20px rgba(26,58,107,0.25); }
+  .wallet-card .wc-label { font-size:13px; opacity:0.7; margin-bottom:6px; }
+  .wallet-card .wc-amount { font-size:32px; font-weight:700; letter-spacing:-0.5px; }
+  .wallet-card .wc-sub { font-size:12px; opacity:0.55; margin-top:6px; }
+  .wallet-actions { display:flex; gap:10px; margin-bottom:20px; }
+  .wallet-actions .btn-primary, .wallet-actions .btn-outline { font-size:14px; padding:11px; margin-bottom:0; }
+
+  /* WALLET ACTION GRID */
+  .wallet-action-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:20px; }
+  .wag-item { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:14px 8px; text-align:center; cursor:pointer; box-shadow:var(--shadow); transition:background 0.15s; }
+  .wag-item:hover { background:var(--primary-light); }
+  .wag-item i { font-size:24px; color:var(--primary); display:block; margin-bottom:6px; }
+  .wag-item span { font-size:12px; color:var(--text); font-weight:500; }
+
+  /* DOWNLOAD LIST */
+  .dl-item { display:flex; align-items:center; justify-content:space-between; padding:14px 16px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); margin-bottom:8px; box-shadow:var(--shadow); }
+  .dl-left { display:flex; align-items:center; gap:12px; }
+  .dl-icon { width:38px; height:38px; border-radius:8px; background:var(--primary-light); color:var(--primary); display:flex; align-items:center; justify-content:center; font-size:18px; }
+  .dl-name { font-size:14px; font-weight:500; color:var(--text); }
+  .dl-size { font-size:11px; color:var(--text3); margin-top:2px; }
+  .dl-btn { padding:7px 14px; background:var(--primary); color:white; border:none; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:5px; font-family:inherit; }
+
+  /* PURCHASE */
+  .product-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .product-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:14px; box-shadow:var(--shadow); }
+  .product-card .pc-img { width:100%; aspect-ratio:1; background:var(--primary-light); border-radius:var(--radius); display:flex; align-items:center; justify-content:center; margin-bottom:10px; }
+  .product-card .pc-img i { font-size:36px; color:var(--primary); }
+  .product-card .pc-name { font-size:14px; font-weight:600; color:var(--text); margin-bottom:3px; }
+  .product-card .pc-desc { font-size:11px; color:var(--text3); margin-bottom:8px; }
+  .product-card .pc-price { font-size:16px; font-weight:700; color:var(--primary); margin-bottom:10px; }
+  .product-card .pc-btn { width:100%; padding:9px; background:var(--primary); color:white; border:none; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; }
+
+  /* PROFILE HEADER */
+  .profile-header { background:linear-gradient(135deg,#1a3a6b 0%,#2a5298 100%); padding:20px 18px; color:white; display:flex; align-items:center; gap:14px; }
+  .avatar { width:58px; height:58px; border-radius:50%; background:rgba(255,255,255,0.2); border:2px solid rgba(255,255,255,0.3); display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:700; }
+  .profile-header .ph-name { font-size:18px; font-weight:700; }
+  .profile-header .ph-id { font-size:13px; opacity:0.7; margin-top:3px; }
+  .profile-header .ph-badge { display:inline-block; margin-top:6px; background:rgba(255,255,255,0.2); border-radius:20px; padding:3px 10px; font-size:11px; }
+
+  /* REFERRAL BOX */
+  .referral-box { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:14px; margin-bottom:18px; box-shadow:var(--shadow); }
+  .referral-box .ref-label { font-size:12px; color:var(--text2); margin-bottom:8px; font-weight:600; display:flex; align-items:center; gap:6px; }
+  .ref-link-row { display:flex; align-items:center; gap:8px; }
+  .ref-link { flex:1; font-size:12px; color:var(--primary); background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:9px 12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .copy-btn { padding:9px 14px; background:var(--primary); color:white; border:none; border-radius:8px; font-size:14px; cursor:pointer; }
+
+  /* GALLERY */
+  .gallery-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .gallery-item { background:var(--surface2); border-radius:var(--radius); aspect-ratio:1; display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--text3); font-size:12px; gap:8px; border:1px solid var(--border); cursor:pointer; transition:background 0.15s; }
+  .gallery-item:hover { background:var(--primary-light); }
+  .gallery-item i { font-size:32px; color:var(--primary); opacity:0.5; }
+
+  /* TRANSACTION ROWS */
+  .txn-row { display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid var(--border); }
+  .txn-row:last-child { border-bottom:none; }
+  .txn-left { display:flex; align-items:center; gap:12px; }
+  .txn-icon { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:17px; }
+  .txn-icon.credit { background:var(--success-bg); color:var(--success); }
+  .txn-icon.debit { background:var(--danger-bg); color:var(--danger); }
+  .txn-name { font-size:14px; font-weight:500; color:var(--text); }
+  .txn-date { font-size:11px; color:var(--text3); margin-top:2px; }
+  .txn-amt.credit { font-size:15px; font-weight:700; color:var(--success); }
+  .txn-amt.debit { font-size:15px; font-weight:700; color:var(--danger); }
+
+  /* BANNER */
+  .banner { background:linear-gradient(135deg,#1a3a6b,#3a6cc0); border-radius:var(--radius-lg); padding:16px 18px; color:white; margin-bottom:16px; display:flex; align-items:center; gap:14px; }
+  .banner i { font-size:28px; opacity:0.8; }
+  .banner .b-title { font-size:15px; font-weight:700; }
+  .banner .b-sub { font-size:12px; opacity:0.75; margin-top:2px; }
+
+  /* PIN INPUT */
+  .pin-row { display:flex; gap:10px; }
+  .pin-input { width:48px; height:52px; text-align:center; font-size:20px; font-weight:700; border:1.5px solid var(--border); border-radius:var(--radius); background:var(--surface2); color:var(--text); font-family:inherit; outline:none; }
+  .pin-input:focus { border-color:var(--primary); }
+
+  /* OTP ROW */
+  .otp-row { display:flex; gap:8px; }
+  .otp-input { width:44px; height:50px; text-align:center; font-size:18px; font-weight:700; border:1.5px solid var(--border); border-radius:var(--radius); background:var(--surface2); color:var(--text); font-family:inherit; outline:none; }
+  .otp-input:focus { border-color:var(--primary); }
+
+  /* STEP INDICATOR */
+  .steps { display:flex; align-items:center; gap:0; margin-bottom:24px; }
+  .step { display:flex; flex-direction:column; align-items:center; flex:1; }
+  .step-circle { width:32px; height:32px; border-radius:50%; background:var(--primary-light); color:var(--primary); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; border:2px solid var(--primary-light); }
+  .step-circle.done { background:var(--primary); color:white; border-color:var(--primary); }
+  .step-circle.active { background:var(--primary); color:white; border-color:var(--primary); box-shadow:0 0 0 4px var(--primary-light); }
+  .step-label { font-size:10px; color:var(--text3); margin-top:4px; font-weight:500; }
+  .step-line { flex:1; height:2px; background:var(--border); margin-top:-20px; }
+  .step-line.done { background:var(--primary); }
+
+  /* INFO ROW */
+  .info-row { display:flex; justify-content:space-between; padding:11px 0; border-bottom:1px solid var(--border); }
+  .info-row:last-child { border-bottom:none; }
+  .info-row .ir-key { font-size:13px; color:var(--text3); }
+  .info-row .ir-val { font-size:13px; color:var(--text); font-weight:500; }
+
+  /* ALERT */
+  .alert { border-radius:var(--radius); padding:12px 14px; font-size:13px; margin-bottom:14px; display:flex; align-items:center; gap:10px; }
+  .alert-success { background:var(--success-bg); color:var(--success); }
+  .alert-warn { background:var(--warning-bg); color:var(--warning); }
+  .alert-info { background:var(--primary-light); color:var(--primary); }
+</style>
+</head>
+<body>
+<div class="phone-wrap">
+
+<!-- ══════════════ LOGIN ══════════════ -->
+<div id="screen-login" class="screen active">
+  <div class="login-bg">
+    <div class="login-logo">Tenet</div>
+    <div class="login-title">Welcome Back</div>
+    <div class="login-sub">Sign in to your account</div>
+    <div class="login-card">
+      <div class="field"><label>User ID</label><input type="text" placeholder="Enter your member ID" /></div>
+      <div class="field"><label>Password</label><input type="password" placeholder="Enter your password" /></div>
+      <div class="field" style="margin-bottom:20px"><label>Referral / Join Code</label><input type="text" placeholder="Referral ID (optional)" /></div>
+      <button class="btn-primary" onclick="go('dashboard')">Login</button>
+      <button class="btn-outline" onclick="go('joining-form')">Join Now</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ DASHBOARD ══════════════ -->
+<div id="screen-dashboard" class="screen">
+  <div class="topbar">
+    <div class="logo-circle">T</div>
+    <h1>Tenet</h1>
+    <i class="ti ti-bell icon-btn"></i>
+    <i class="ti ti-settings icon-btn"></i>
+  </div>
+  <div class="content">
+    <div class="banner">
+      <i class="ti ti-award"></i>
+      <div><div class="b-title">Diamond Achiever 🏆</div><div class="b-sub">You're 8 members away from Champion rank!</div></div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="s-label">My Team</div><div class="s-value">142</div><div class="s-sub">Total members</div></div>
+      <div class="stat-card"><div class="s-label">My Business</div><div class="s-value">₹48K</div><div class="s-sub">This month</div></div>
+      <div class="stat-card"><div class="s-label">My Income</div><div class="s-value">₹12K</div><div class="s-sub">Earned total</div></div>
+      <div class="stat-card"><div class="s-label">New Joins</div><div class="s-value">8</div><div class="s-sub">This week</div></div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab(this,'products')">Products</button>
+      <button class="tab" onclick="switchTab(this,'depth')">Depth</button>
+      <button class="tab" onclick="switchTab(this,'status')">Join Status</button>
+    </div>
+    <div id="tab-products">
+      <div class="card" style="padding:14px 16px">
+        <div class="sec-title" style="margin-bottom:0">My Business — Level-wise</div>
+        <div class="level-row"><div class="level-badge">L1</div><div class="level-info"><div class="l-name">Level 1</div><div class="l-count">24 members</div></div><div class="level-amt">₹18,200</div></div>
+        <div class="level-row"><div class="level-badge">L2</div><div class="level-info"><div class="l-name">Level 2</div><div class="l-count">38 members</div></div><div class="level-amt">₹9,400</div></div>
+        <div class="level-row"><div class="level-badge">L3</div><div class="level-info"><div class="l-name">Level 3</div><div class="l-count">52 members</div></div><div class="level-amt">₹6,800</div></div>
+        <div class="level-row"><div class="level-badge">L4</div><div class="level-info"><div class="l-name">Level 4</div><div class="l-count">21 members</div></div><div class="level-amt">₹3,100</div></div>
+        <div class="level-row"><div class="level-badge">L5</div><div class="level-info"><div class="l-name">Level 5</div><div class="l-count">7 members</div></div><div class="level-amt">₹890</div></div>
+      </div>
+    </div>
+    <div id="tab-depth" style="display:none">
+      <div class="card" style="padding:14px 16px">
+        <div class="sec-title" style="margin-bottom:0">My Team — Depth</div>
+        <div class="level-row"><div class="level-badge">L1</div><div class="level-info"><div class="l-name">Direct Team</div><div class="l-count">12 direct referrals</div></div><span class="badge badge-green">Active</span></div>
+        <div class="level-row"><div class="level-badge">L2</div><div class="level-info"><div class="l-name">2nd Level</div><div class="l-count">28 members</div></div><span class="badge badge-blue">Growing</span></div>
+        <div class="level-row"><div class="level-badge">L3</div><div class="level-info"><div class="l-name">3rd Level</div><div class="l-count">41 members</div></div><span class="badge badge-blue">Growing</span></div>
+        <div class="level-row"><div class="level-badge">L4</div><div class="level-info"><div class="l-name">4th Level</div><div class="l-count">39 members</div></div><span class="badge badge-warn">New</span></div>
+        <div class="level-row"><div class="level-badge">L5</div><div class="level-info"><div class="l-name">5th Level</div><div class="l-count">22 members</div></div><span class="badge badge-warn">New</span></div>
+      </div>
+    </div>
+    <div id="tab-status" style="display:none">
+      <div class="card" style="padding:14px 16px">
+        <div class="sec-title" style="margin-bottom:0">Activation Status</div>
+        <div class="level-row"><i class="ti ti-circle-check" style="color:var(--success);font-size:24px;flex-shrink:0"></i><div class="level-info"><div class="l-name">ID Activated</div><div class="l-count">Since Jan 2024</div></div><span class="badge badge-green">Done</span></div>
+        <div class="level-row"><i class="ti ti-circle-check" style="color:var(--success);font-size:24px;flex-shrink:0"></i><div class="level-info"><div class="l-name">KYC Verified</div><div class="l-count">Documents approved</div></div><span class="badge badge-green">Done</span></div>
+        <div class="level-row"><i class="ti ti-circle-check" style="color:var(--success);font-size:24px;flex-shrink:0"></i><div class="level-info"><div class="l-name">First Purchase</div><div class="l-count">Starter pack ordered</div></div><span class="badge badge-green">Done</span></div>
+        <div class="level-row"><i class="ti ti-clock" style="color:var(--warning);font-size:24px;flex-shrink:0"></i><div class="level-info"><div class="l-name">Team Building</div><div class="l-count">Needs 8 more direct joins</div></div><span class="badge badge-warn">Pending</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-btn active" onclick="go('dashboard')"><i class="ti ti-home"></i>Home</button>
+    <button class="nav-btn" onclick="go('income')"><i class="ti ti-cash"></i>Income</button>
+    <button class="nav-btn" onclick="go('wallet')"><i class="ti ti-wallet"></i>Wallet</button>
+    <button class="nav-btn" onclick="go('profile')"><i class="ti ti-user"></i>Profile</button>
+  </div>
+</div>
+
+<!-- ══════════════ MY INCOME ══════════════ -->
+<div id="screen-income" class="screen">
+  <div class="topbar">
+    <span class="back" onclick="go('dashboard')"><i class="ti ti-arrow-left"></i></span>
+    <h1>My Income</h1>
+  </div>
+  <div class="content">
+    <div class="stat-grid">
+      <div class="stat-card"><div class="s-label">Total Earned</div><div class="s-value">₹1.2L</div><div class="s-sub">Lifetime</div></div>
+      <div class="stat-card"><div class="s-label">This Month</div><div class="s-value">₹12,400</div><div class="s-sub">May 2026</div></div>
+    </div>
+    <div class="sec-title">Income Breakdown</div>
+    <div class="card" style="padding:14px 16px">
+      <div class="income-row">
+        <div class="ir-label"><div class="ir-icon"><i class="ti ti-layers-subtract"></i></div><div><div style="font-weight:600">Level Bonus</div><div style="font-size:11px;color:var(--text3)">L1–L5 team activity</div></div></div>
+        <div class="ir-val">₹4,800</div>
+      </div>
+      <div class="income-row">
+        <div class="ir-label"><div class="ir-icon"><i class="ti ti-diamond"></i></div><div><div style="font-weight:600">Diamond Pay</div><div style="font-size:11px;color:var(--text3)">Diamond rank reward</div></div></div>
+        <div class="ir-val">₹3,200</div>
+      </div>
+      <div class="income-row">
+        <div class="ir-label"><div class="ir-icon"><i class="ti ti-trophy"></i></div><div><div style="font-weight:600">Champion Pay</div><div style="font-size:11px;color:var(--text3)">Champion rank reward</div></div></div>
+        <div class="ir-val">₹2,400</div>
+      </div>
+      <div class="income-row">
+        <div class="ir-label"><div class="ir-icon"><i class="ti ti-calendar-stats"></i></div><div><div style="font-weight:600">Magic Cal Plan</div><div style="font-size:11px;color:var(--text3)">Monthly plan bonus</div></div></div>
+        <div class="ir-val">₹2,000</div>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-btn" onclick="go('dashboard')"><i class="ti ti-home"></i>Home</button>
+    <button class="nav-btn active"><i class="ti ti-cash"></i>Income</button>
+    <button class="nav-btn" onclick="go('wallet')"><i class="ti ti-wallet"></i>Wallet</button>
+    <button class="nav-btn" onclick="go('profile')"><i class="ti ti-user"></i>Profile</button>
+  </div>
+</div>
+
+<!-- ══════════════ MY WALLET (UPDATED) ══════════════ -->
+<div id="screen-wallet" class="screen">
+  <div class="topbar">
+    <span class="back" onclick="go('dashboard')"><i class="ti ti-arrow-left"></i></span>
+    <h1>My Wallet</h1>
+  </div>
+  <div class="content">
+    <div class="wallet-card">
+      <div class="wc-label">Available Balance</div>
+      <div class="wc-amount" style="color:#4ade80">₹8,540</div>
+      <div class="wc-sub">Last updated: Today, 4:23 PM</div>
+      <div style="display:flex;gap:16px;margin-top:14px">
+        <div style="font-size:12px;opacity:0.8"><span style="opacity:0.6">Member ID</span><br><strong>TNT-00842</strong></div>
+        <div style="font-size:12px;opacity:0.8"><span style="opacity:0.6">Status</span><br><strong style="color:#4ade80">Active</strong></div>
+      </div>
+    </div>
+
+    <div class="sec-title">Wallet Actions</div>
+    <div class="wallet-action-grid">
+      <div class="wag-item" onclick="go('pin-transaction')">
+        <i class="ti ti-arrows-exchange"></i>
+        <span>Pin Transfer</span>
+      </div>
+      <div class="wag-item" onclick="go('activate-id')">
+        <i class="ti ti-id-badge"></i>
+        <span>Activate ID</span>
+      </div>
+      <div class="wag-item" onclick="go('wallet')">
+        <i class="ti ti-arrow-up"></i>
+        <span>Withdraw</span>
+      </div>
+      <div class="wag-item" onclick="go('purchase')">
+        <i class="ti ti-shopping-cart"></i>
+        <span>Add Cost</span>
+      </div>
+      <div class="wag-item" onclick="go('gallery')">
+        <i class="ti ti-photo"></i>
+        <span>Gallery</span>
+      </div>
+      <div class="wag-item" onclick="go('wallet')">
+        <i class="ti ti-history"></i>
+        <span>History</span>
+      </div>
+    </div>
+
+    <div class="sec-title">Recent Transactions</div>
+    <div class="card" style="padding:14px 16px">
+      <div class="txn-row">
+        <div class="txn-left"><div class="txn-icon credit"><i class="ti ti-arrow-down-left"></i></div><div><div class="txn-name">Level Bonus — L1</div><div class="txn-date">Today</div></div></div>
+        <div class="txn-amt credit">+₹1,200</div>
+      </div>
+      <div class="txn-row">
+        <div class="txn-left"><div class="txn-icon credit"><i class="ti ti-arrow-down-left"></i></div><div><div class="txn-name">Diamond Pay</div><div class="txn-date">Yesterday</div></div></div>
+        <div class="txn-amt credit">+₹800</div>
+      </div>
+      <div class="txn-row">
+        <div class="txn-left"><div class="txn-icon debit"><i class="ti ti-arrows-exchange"></i></div><div><div class="txn-name">Pin Transfer</div><div class="txn-date">22 May 2026</div></div></div>
+        <div class="txn-amt debit">-₹1,299</div>
+      </div>
+      <div class="txn-row">
+        <div class="txn-left"><div class="txn-icon debit"><i class="ti ti-arrow-up-right"></i></div><div><div class="txn-name">Withdrawal</div><div class="txn-date">20 May 2026</div></div></div>
+        <div class="txn-amt debit">-₹5,000</div>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-btn" onclick="go('dashboard')"><i class="ti ti-home"></i>Home</button>
+    <button class="nav-btn" onclick="go('income')"><i class="ti ti-cash"></i>Income</button>
+    <button class="nav-btn active"><i class="ti ti-wallet"></i>Wallet</button>
+    <button class="nav-btn" onclick="go('profile')"><i class="ti ti-user"></i>Profile</button>
+  </div>
+</div>
+
+<!-- ══════════════ PIN TRANSACTION ══════════════ -->
+<div id="screen-pin-transaction" class="screen">
+  <div class="topbar">
+    <span class="back" onclick="go('wallet')"><i class="ti ti-arrow-left"></i></span>
+    <h1>Pin Transaction</h1>
+  </div>
+  <div class="content">
+    <div class="alert alert-info"><i class="ti ti-info-circle"></i> Pins are used to activate new member IDs in your team.</div>
+    <div class="card">
+      <div class="sec-title">Transfer Pin</div>
+      <div class="field"><label>Receiver Member ID</label><input type="text" placeholder="Enter receiver's ID" /></div>
+      <div class="field"><label>Number of Pins</label><input type="number" placeholder="e.g. 2" min="1" /></div>
+      <div class="field"><label>Product / Pack</label>
+        <select>
+          <option>Health Pack — ₹1,299</option>
+          <option>Wellness Kit — ₹2,499</option>
+          <option>Premium Pack — ₹3,999</option>
+          <option>Energy Plus — ₹899</option>
+        </select>
+      </div>
+      <div class="field"><label>Transaction PIN (4-digit)</label>
+        <div class="pin-row">
+          <input class="pin-input" type="password" maxlength="1" />
+          <input class="pin-input" type="password" maxlength="1" />
+          <input class="pin-input" type="password" maxlength="1" />
+          <input class="pin-input" type="password" maxlength="1" />
+        </div>
+      </div>
+      <button class="btn-primary" onclick="showSuccess('pin-transaction','wallet','Pin transferred successfully!')">Transfer Pin</button>
+      <button class="btn-outline" onclick="go('wallet')">Cancel</button>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">My Pins</div>
+      <div class="info-row"><span class="ir-key">Available Pins</span><span class="ir-val" style="color:var(--success)">5 Pins</span></div>
+      <div class="info-row"><span class="ir-key">Used Pins</span><span class="ir-val">18 Pins</span></div>
+      <div class="info-row"><span class="ir-key">Transferred</span><span class="ir-val">3 Pins</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ ACTIVATE ID ══════════════ -->
+<div id="screen-activate-id" class="screen">
+  <div class="topbar">
+    <span class="back" onclick="go('wallet')"><i class="ti ti-arrow-left"></i></span>
+    <h1>Activate Member ID</h1>
+  </div>
+  <div class="content">
+    <div class="alert alert-warn"><i class="ti ti-alert-triangle"></i> Activating an ID will deduct 1 pin from your wallet.</div>
+    <div class="card">
+      <div class="sec-title">Activation Details</div>
+      <div class="field"><label>New Member ID to Activate</label><input type="text" placeholder="Enter member ID" /></div>
+      <div class="field"><label>Select Product Pack</label>
+        <select>
+          <option>Health Pack — ₹1,299</option>
+          <option>Wellness Kit — ₹2,499</option>
+          <option>Premium Pack — ₹3,999</option>
+        </select>
+      </div>
+      <div class="field"><label>Your Transaction PIN</label>
+        <div class="pin-row">
+          <input class="pin-input" type="password" maxlength="1" />
+          <input class="pin-input" type="password" maxlength="1" />
+          <input class="pin-input" type="password" maxlength="1" />
+          <input class="pin-input" type="password" maxlength="1" />
+        </div>
+      </div>
+      <button class="btn-primary" onclick="showSuccess('activate-id','wallet','ID activated successfully!')">Activate ID</button>
+      <button class="btn-outline" onclick="go('wallet')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PROFILE ══════════════ -->
+<div id="screen-profile" class="screen">
+  <div class="profile-header">
+    <div class="avatar">RK</div>
+    <div>
+      <div class="ph-name">Rahul Kumar</div>
+      <div class="ph-id">ID: TNT-00842</div>
+      <div class="ph-badge">💎 Diamond Member</div>
+    </div>
+  </div>
+  <div class="content">
+    <div class="referral-box">
+      <div class="ref-label"><i class="ti ti-link"></i> My Referral Link</div>
+      <div class="ref-link-row">
+        <div class="ref-link">tenet.com/ref/TNT-00842</div>
+        <button class="copy-btn"><i class="ti ti-copy"></i></button>
+      </div>
+    </div>
+    <div class="sec-title">Quick Actions</div>
+    <div class="menu-item" onclick="go('downloads')"><div class="mi-icon"><i class="ti ti-id-badge"></i></div><div class="mi-text"><div class="mi-title">ID Card</div><div class="mi-sub">Download your digital ID</div></div><i class="ti ti-chevron-right mi-arrow"></i></div>
+    <div class="menu-item" onclick="go('downloads')"><div class="mi-icon"><i class="ti ti-phone-call"></i></div><div class="mi-text"><div class="mi-title">Welcome Calls</div><div class="mi-sub">Download audio recordings</div></div><i class="ti ti-chevron-right mi-arrow"></i></div>
+    <div class="menu-item" onclick="go('downloads')"><div class="mi-icon"><i class="ti ti-chart-bar"></i></div><div class="mi-text"><div class="mi-title">Business Plan</div><div class="mi-sub">View & download PDF</div></div><i class="ti ti-chevron-right mi-arrow"></i></div>
+    <div class="menu-item" onclick="go('downloads')"><div class="mi-icon"><i class="ti ti-book"></i></div><div class="mi-text"><div class="mi-title">Catalogue</div><div class="mi-sub">Browse product catalogue</div></div><i class="ti ti-chevron-right mi-arrow"></i></div>
+    <div class="menu-item" onclick="go('downloads')"><div class="mi-icon"><i class="ti ti-file-text"></i></div><div class="mi-text"><div class="mi-title">Documents</div><div class="mi-sub">KYC forms & agreements</div></div><i class="ti ti-chevron-right mi-arrow"></i></div>
+    <div class="menu-item" onclick="go('gallery')"><div class="mi-icon"><i class="ti ti-photo"></i></div><div class="mi-text"><div class="mi-title">Celebrity Gallery</div><div class="mi-sub">Events & achievement photos</div></div><i class="ti ti-chevron-right mi-arrow"></i></div>
+    <div class="menu-item" onclick="go('purchase')"><div class="mi-icon"><i class="ti ti-shopping-cart"></i></div><div class="mi-text"><div class="mi-title">Purchase Products</div><div class="mi-sub">Add to cart & order</div></div><i class="ti ti-chevron-right mi-arrow"></i></div>
+    <div class="menu-item" onclick="go('update-profile')"><div class="mi-icon"><i class="ti ti-edit"></i></div><div class="mi-text"><div class="mi-title">Update Profile</div><div class="mi-sub">Change name, email, password</div></div><i class="ti ti-chevron-right mi-arrow"></i></div>
+    <div class="menu-item" onclick="go('data-entry')"><div class="mi-icon"><i class="ti ti-database"></i></div><div class="mi-text"><div class="mi-title">Data Entry</div><div class="mi-sub">Upload & manage team data</div></div><i class="ti ti-chevron-right mi-arrow"></i></div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-btn" onclick="go('dashboard')"><i class="ti ti-home"></i>Home</button>
+    <button class="nav-btn" onclick="go('income')"><i class="ti ti-cash"></i>Income</button>
+    <button class="nav-btn" onclick="go('wallet')"><i class="ti ti-wallet"></i>Wallet</button>
+    <button class="nav-btn active"><i class="ti ti-user"></i>Profile</button>
+  </div>
+</div>
+
+<!-- ══════════════ DOWNLOADS (UPDATED) ══════════════ -->
+<div id="screen-downloads" class="screen">
+  <div class="topbar">
+    <span class="back" onclick="go('profile')"><i class="ti ti-arrow-left"></i></span>
+    <h1>Downloads</h1>
+  </div>
+  <div class="content">
+    <div class="sec-title">Available Files</div>
+    <div class="dl-item"><div class="dl-left"><div class="dl-icon"><i class="ti ti-file-text"></i></div><div><div class="dl-name">Documents</div><div class="dl-size">PDF • KYC & Agreements</div></div></div><button class="dl-btn"><i class="ti ti-download"></i> Get</button></div>
+    <div class="dl-item"><div class="dl-left"><div class="dl-icon"><i class="ti ti-chart-bar"></i></div><div><div class="dl-name">Business Plan</div><div class="dl-size">PDF • 3.2 MB</div></div></div><button class="dl-btn"><i class="ti ti-download"></i> Get</button></div>
+    <div class="dl-item"><div class="dl-left"><div class="dl-icon"><i class="ti ti-book"></i></div><div><div class="dl-name">Catalogue</div><div class="dl-size">PDF • 8.7 MB</div></div></div><button class="dl-btn"><i class="ti ti-download"></i> Get</button></div>
+    <div class="dl-item"><div class="dl-left"><div class="dl-icon"><i class="ti ti-id-badge"></i></div><div><div class="dl-name">ID Card</div><div class="dl-size">PNG • 245 KB</div></div></div><button class="dl-btn"><i class="ti ti-download"></i> Get</button></div>
+    <div class="dl-item"><div class="dl-left"><div class="dl-icon"><i class="ti ti-phone-call"></i></div><div><div class="dl-name">Welcome Call 1</div><div class="dl-size">MP3 • 12 MB</div></div></div><button class="dl-btn"><i class="ti ti-download"></i> Get</button></div>
+    <div class="dl-item"><div class="dl-left"><div class="dl-icon"><i class="ti ti-phone-call"></i></div><div><div class="dl-name">Welcome Call 2</div><div class="dl-size">MP3 • 9.4 MB</div></div></div><button class="dl-btn"><i class="ti ti-download"></i> Get</button></div>
+    <div class="dl-item"><div class="dl-left"><div class="dl-icon"><i class="ti ti-mail"></i></div><div><div class="dl-name">Welcome Letter</div><div class="dl-size">PDF • 560 KB</div></div></div><button class="dl-btn"><i class="ti ti-download"></i> Get</button></div>
+  </div>
+</div>
+
+<!-- ══════════════ GALLERY ══════════════ -->
+<div id="screen-gallery" class="screen">
+  <div class="topbar">
+    <span class="back" onclick="go('profile')"><i class="ti ti-arrow-left"></i></span>
+    <h1>Celebrity Gallery</h1>
+  </div>
+  <div class="content">
+    <div class="sec-title">Events & Achievements</div>
+    <div class="gallery-grid">
+      <div class="gallery-item"><i class="ti ti-photo"></i><span>Event Jan 2024</span></div>
+      <div class="gallery-item"><i class="ti ti-photo"></i><span>Event Mar 2024</span></div>
+      <div class="gallery-item"><i class="ti ti-photo"></i><span>Award Night</span></div>
+      <div class="gallery-item"><i class="ti ti-photo"></i><span>Annual Meet</span></div>
+      <div class="gallery-item"><i class="ti ti-photo"></i><span>Diamond Event</span></div>
+      <div class="gallery-item"><i class="ti ti-photo"></i><span>Champion Nite</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PURCHASE ══════════════ -->
+<div id="screen-purchase" class="screen">
+  <div class="topbar">
+    <span class="back" onclick="go('profile')"><i class="ti ti-arrow-left"></i></span>
+    <h1>Purchase Products</h1>
+    <i class="ti ti-shopping-cart icon-btn"></i>
+  </div>
+  <div class="content">
+    <div style="display:flex;gap:8px;margin-bottom:16px;overflow-x:auto;padding-bottom:4px">
+      <button style="flex-shrink:0;padding:8px 16px;background:var(--primary);color:white;border:none;border-radius:20px;font-size:13px;cursor:pointer;font-family:inherit">All</button>
+      <button style="flex-shrink:0;padding:8px 16px;background:var(--surface2);color:var(--text2);border:1px solid var(--border);border-radius:20px;font-size:13px;cursor:pointer;font-family:inherit">Health</button>
+      <button style="flex-shrink:0;padding:8px 16px;background:var(--surface2);color:var(--text2);border:1px solid var(--border);border-radius:20px;font-size:13px;cursor:pointer;font-family:inherit">Wellness</button>
+      <button style="flex-shrink:0;padding:8px 16px;background:var(--surface2);color:var(--text2);border:1px solid var(--border);border-radius:20px;font-size:13px;cursor:pointer;font-family:inherit">Energy</button>
+    </div>
+    <div class="product-grid">
+      <div class="product-card"><div class="pc-img"><i class="ti ti-leaf"></i></div><div class="pc-name">Health Pack</div><div class="pc-desc">Daily nutrition essentials</div><div class="pc-price">₹1,299</div><button class="pc-btn">Add to Cart</button></div>
+      <div class="product-card"><div class="pc-img"><i class="ti ti-droplet"></i></div><div class="pc-name">Wellness Kit</div><div class="pc-desc">Complete wellness bundle</div><div class="pc-price">₹2,499</div><button class="pc-btn">Add to Cart</button></div>
+      <div class="product-card"><div class="pc-img"><i class="ti ti-star"></i></div><div class="pc-name">Premium Pack</div><div class="pc-desc">Best seller combo</div><div class="pc-price">₹3,999</div><button class="pc-btn">Add to Cart</button></div>
+      <div class="product-card"><div class="pc-img"><i class="ti ti-bolt"></i></div><div class="pc-name">Energy Plus</div><div class="pc-desc">Natural energy booster</div><div class="pc-price">₹899</div><button class="pc-btn">Add to Cart</button></div>
+      <div class="product-card"><div class="pc-img"><i class="ti ti-heart"></i></div><div class="pc-name">Immunity Kit</div><div class="pc-desc">Immunity support pack</div><div class="pc-price">₹1,799</div><button class="pc-btn">Add to Cart</button></div>
+      <div class="product-card"><div class="pc-img"><i class="ti ti-sun"></i></div><div class="pc-name">Slim Pack</div><div class="pc-desc">Weight management</div><div class="pc-price">₹2,199</div><button class="pc-btn">Add to Cart</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ JOINING FORM (NEW) ══════════════ -->
+<div id="screen-joining-form" class="screen">
+  <div class="topbar">
+    <span class="back" onclick="go('login')"><i class="ti ti-arrow-left"></i></span>
+    <h1>Joining Form</h1>
+  </div>
+  <div class="content">
+
+    <div class="steps" style="margin-bottom:24px">
+      <div class="step"><div class="step-circle active" id="sCircle1">1</div><div class="step-label">Personal</div></div>
+      <div class="step-line" id="sLine1"></div>
+      <div class="step"><div class="step-circle" id="sCircle2">2</div><div class="step-label">Details</div></div>
+      <div class="step-line" id="sLine2"></div>
+      <div class="step"><div class="step-circle" id="sCircle3">3</div><div class="step-label">Documents</div></div>
+      <div class="step-line" id="sLine3"></div>
+      <div class="step"><div class="step-circle" id="sCircle4">4</div><div class="step-label">Submit</div></div>
+    </div>
+
+    <!-- Step 1: Personal Info -->
+    <div id="jf-step1">
+      <div class="card">
+        <div class="sec-title">Personal Information</div>
+        <div style="display:flex;gap:16px;align-items:flex-start;margin-bottom:16px">
+          <div class="photo-upload" id="photoUpload" onclick="document.getElementById('photoInput').click()">
+            <i class="ti ti-camera"></i>
+            <span>Photo</span>
+          </div>
+          <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="previewPhoto(event)" />
+          <div style="flex:1">
+            <div class="field"><label>Full Name *</label><input type="text" placeholder="Enter full name" /></div>
+            <div class="field" style="margin-bottom:0"><label>Sponsor ID *</label><input type="text" placeholder="Sponsor member ID" /></div>
+          </div>
+        </div>
+        <div class="field"><label>Slow Name / Nick Name</label><input type="text" placeholder="Optional nick name" /></div>
+        <div class="field"><label>Mobile Number *</label><input type="tel" placeholder="+91 XXXXXXXXXX" /></div>
+        <div class="field" style="margin-bottom:0"><label>Email Address *</label><input type="email" placeholder="example@email.com" /></div>
+      </div>
+      <button class="btn-primary" onclick="jfNext(2)">Next <i class="ti ti-arrow-right" style="font-size:14px;vertical-align:-1px"></i></button>
+    </div>
+
+    <!-- Step 2: Address & DOB -->
+    <div id="jf-step2" style="display:none">
+      <div class="card">
+        <div class="sec-title">Address & Birth Details</div>
+        <div class="field"><label>Date of Birth *</label><input type="date" /></div>
+        <div class="field"><label>Father's Name *</label><input type="text" placeholder="Father's full name" /></div>
+        <div class="field"><label>Address *</label><textarea placeholder="Full residential address"></textarea></div>
+        <div class="field-row">
+          <div class="field" style="margin-bottom:0"><label>City</label><input type="text" placeholder="City" /></div>
+          <div class="field" style="margin-bottom:0"><label>State</label><input type="text" placeholder="State" /></div>
+        </div>
+        <br/>
+        <div class="field" style="margin-bottom:0"><label>PIN Code</label><input type="text" placeholder="6-digit PIN" maxlength="6" /></div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn-outline" onclick="jfNext(1)" style="margin-bottom:0">Back</button>
+        <button class="btn-primary" onclick="jfNext(3)" style="margin-bottom:0">Next <i class="ti ti-arrow-right" style="font-size:14px;vertical-align:-1px"></i></button>
+      </div>
+    </div>
+
+    <!-- Step 3: Documents -->
+    <div id="jf-step3" style="display:none">
+      <div class="card">
+        <div class="sec-title">KYC Documents</div>
+        <div class="field"><label>PAN Number *</label><input type="text" placeholder="ABCDE1234F" maxlength="10" style="text-transform:uppercase" /></div>
+        <div class="field"><label>Aadhaar Number</label><input type="text" placeholder="XXXX XXXX XXXX" maxlength="14" /></div>
+        <div class="field"><label>Bank Account Number</label><input type="text" placeholder="Account number" /></div>
+        <div class="field"><label>IFSC Code</label><input type="text" placeholder="IFSC code" /></div>
+        <div class="field"><label>Upload Aadhaar (Front)</label><input type="file" accept="image/*,application/pdf" style="padding:8px;background:white" /></div>
+        <div class="field" style="margin-bottom:0"><label>Upload PAN Card</label><input type="file" accept="image/*,application/pdf" style="padding:8px;background:white" /></div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn-outline" onclick="jfNext(2)" style="margin-bottom:0">Back</button>
+        <button class="btn-primary" onclick="jfNext(4)" style="margin-bottom:0">Next <i class="ti ti-arrow-right" style="font-size:14px;vertical-align:-1px"></i></button>
+      </div>
+    </div>
+
+    <!-- Step 4: Review & Submit -->
+    <div id="jf-step4" style="display:none">
+      <div class="card">
+        <div class="sec-title">Review & Submit</div>
+        <div class="alert alert-info" style="margin-bottom:14px"><i class="ti ti-info-circle"></i> Please verify all details before submitting.</div>
+        <div class="info-row"><span class="ir-key">Full Name</span><span class="ir-val">Rahul Kumar</span></div>
+        <div class="info-row"><span class="ir-key">Sponsor ID</span><span class="ir-val">TNT-00100</span></div>
+        <div class="info-row"><span class="ir-key">Mobile</span><span class="ir-val">+91 98765XXXXX</span></div>
+        <div class="info-row"><span class="ir-key">Email</span><span class="ir-val">rahul@email.com</span></div>
+        <div class="info-row"><span class="ir-key">DOB</span><span class="ir-val">15 Jan 1995</span></div>
+        <div class="info-row"><span class="ir-key">PAN</span><span class="ir-val">ABCDE1234F</span></div>
+        <div class="info-row"><span class="ir-key">Documents</span><span class="ir-val" style="color:var(--success)">Uploaded ✓</span></div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn-outline" onclick="jfNext(3)" style="margin-bottom:0">Back</button>
+        <button class="btn-primary" onclick="showSuccess('joining-form','dashboard','Registration successful! Welcome to Tenet!')" style="margin-bottom:0">Submit Form</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════ UPDATE PROFILE (NEW) ══════════════ -->
+<div id="screen-update-profile" class="screen">
+  <div class="topbar">
+    <span class="back" onclick="go('profile')"><i class="ti ti-arrow-left"></i></span>
+    <h1>Update Profile</h1>
+  </div>
+  <div class="content">
+
+    <div class="tabs" style="margin-bottom:20px">
+      <button class="tab active" onclick="switchUpdateTab(this,'ut-basic')">Basic Info</button>
+      <button class="tab" onclick="switchUpdateTab(this,'ut-password')">Password</button>
+      <button class="tab" onclick="switchUpdateTab(this,'ut-otp')">Verify OTP</button>
+    </div>
+
+    <!-- Basic Info Tab -->
+    <div id="ut-basic">
+      <div class="card">
+        <div class="sec-title">Update Basic Information</div>
+        <div class="field"><label>Full Name</label><input type="text" placeholder="Your full name" value="Rahul Kumar" /></div>
+        <div class="field"><label>Contact / Phone (C.P.)</label><input type="tel" placeholder="+91 XXXXXXXXXX" value="+91 98765XXXXX" /></div>
+        <div class="field"><label>Email Address</label><input type="email" placeholder="email@example.com" value="rahul@email.com" /></div>
+        <div class="field" style="margin-bottom:0"><label>Mobile Number</label><input type="tel" placeholder="Mobile number" value="+91 98765XXXXX" /></div>
+      </div>
+      <button class="btn-primary" onclick="showSuccess('update-profile','profile','Profile updated successfully!')">Save Changes</button>
+    </div>
+
+    <!-- Password Tab -->
+    <div id="ut-password" style="display:none">
+      <div class="card">
+        <div class="sec-title">Change Password</div>
+        <div class="field"><label>Current Password</label><input type="password" placeholder="Enter current password" /></div>
+        <div class="field"><label>New Password (PW)</label><input type="password" placeholder="Enter new password" /></div>
+        <div class="field" style="margin-bottom:0"><label>Confirm New Password</label><input type="password" placeholder="Confirm new password" /></div>
+      </div>
+      <button class="btn-primary" onclick="go('update-profile')" id="changePassBtn">Change Password</button>
+    </div>
+
+    <!-- OTP Verify Tab -->
+    <div id="ut-otp" style="display:none">
+      <div class="card">
+        <div class="sec-title">Verify with OTP</div>
+        <div class="alert alert-info" style="margin-bottom:16px"><i class="ti ti-message"></i> OTP sent to +91 98765XXXXX</div>
+        <div class="field">
+          <label>Enter 6-digit OTP</label>
+          <div class="otp-row">
+            <input class="otp-input" type="text" maxlength="1" />
+            <input class="otp-input" type="text" maxlength="1" />
+            <input class="otp-input" type="text" maxlength="1" />
+            <input class="otp-input" type="text" maxlength="1" />
+            <input class="otp-input" type="text" maxlength="1" />
+            <input class="otp-input" type="text" maxlength="1" />
+          </div>
+        </div>
+        <div style="text-align:center;margin-bottom:16px"><span style="font-size:13px;color:var(--text3)">Didn't receive? </span><span style="font-size:13px;color:var(--primary);cursor:pointer;font-weight:600">Resend OTP</span></div>
+      </div>
+      <button class="btn-primary" onclick="showSuccess('update-profile','profile','OTP verified & profile updated!')">Verify & Update</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════ DATA ENTRY (NEW) ══════════════ -->
+<div id="screen-data-entry" class="screen">
+  <div class="topbar">
+    <span class="back" onclick="go('profile')"><i class="ti ti-arrow-left"></i></span>
+    <h1>Data Entry</h1>
+  </div>
+  <div class="content">
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchDeTab(this,'de-upload')">Upload</button>
+      <button class="tab" onclick="switchDeTab(this,'de-records')">Records</button>
+      <button class="tab" onclick="switchDeTab(this,'de-report')">Report</button>
+    </div>
+
+    <!-- Upload Tab -->
+    <div id="de-upload">
+      <div class="card">
+        <div class="sec-title">Upload Member Data</div>
+        <div class="field"><label>Entry Type</label>
+          <select>
+            <option>New Member Registration</option>
+            <option>Product Purchase Entry</option>
+            <option>Income Record</option>
+            <option>KYC Document</option>
+          </select>
+        </div>
+        <div class="field"><label>Member ID</label><input type="text" placeholder="Enter member ID" /></div>
+        <div class="field"><label>Member Name</label><input type="text" placeholder="Full name" /></div>
+        <div class="field"><label>Date</label><input type="date" /></div>
+        <div class="field"><label>Amount / Value</label><input type="number" placeholder="₹ Amount" /></div>
+        <div class="field" style="margin-bottom:0"><label>Remarks</label><textarea placeholder="Optional remarks..."></textarea></div>
+      </div>
+      <button class="btn-primary" onclick="showSuccess('data-entry','profile','Data entry saved successfully!')">Save Entry</button>
+      <div class="card">
+        <div class="sec-title">Bulk Upload</div>
+        <div class="field"><label>Upload Excel / CSV File</label><input type="file" accept=".xlsx,.csv,.xls" style="padding:8px;background:white" /></div>
+        <button class="btn-sm" style="width:100%">Upload File</button>
+      </div>
+    </div>
+
+    <!-- Records Tab -->
+    <div id="de-records" style="display:none">
+      <div class="card" style="padding:14px 16px">
+        <div class="sec-title" style="margin-bottom:0">Recent Entries</div>
+        <div class="level-row"><div class="level-badge" style="font-size:10px">REG</div><div class="level-info"><div class="l-name">Suresh Yadav</div><div class="l-count">Registered • 23 May</div></div><span class="badge badge-green">Done</span></div>
+        <div class="level-row"><div class="level-badge" style="font-size:10px">PUR</div><div class="level-info"><div class="l-name">Priya Sharma</div><div class="l-count">Purchase ₹1,299 • 22 May</div></div><span class="badge badge-blue">Done</span></div>
+        <div class="level-row"><div class="level-badge" style="font-size:10px">KYC</div><div class="level-info"><div class="l-name">Amit Verma</div><div class="l-count">KYC Uploaded • 20 May</div></div><span class="badge badge-warn">Pending</span></div>
+        <div class="level-row"><div class="level-badge" style="font-size:10px">REG</div><div class="level-info"><div class="l-name">Neha Gupta</div><div class="l-count">Registered • 18 May</div></div><span class="badge badge-green">Done</span></div>
+      </div>
+    </div>
+
+    <!-- Report Tab -->
+    <div id="de-report" style="display:none">
+      <div class="stat-grid">
+        <div class="stat-card"><div class="s-label">Total Entries</div><div class="s-value">248</div><div class="s-sub">All time</div></div>
+        <div class="stat-card"><div class="s-label">This Month</div><div class="s-value">32</div><div class="s-sub">May 2026</div></div>
+        <div class="stat-card"><div class="s-label">Pending</div><div class="s-value">7</div><div class="s-sub">Needs action</div></div>
+        <div class="stat-card"><div class="s-label">Approved</div><div class="s-value">241</div><div class="s-sub">Completed</div></div>
+      </div>
+      <button class="btn-primary">Download Report (Excel)</button>
+      <button class="btn-outline">Download Report (PDF)</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════ SUCCESS TOAST ══════════════ -->
+<div id="toast" style="display:none;position:fixed;bottom:40px;left:50%;transform:translateX(-50%);background:#1a3a6b;color:white;padding:12px 22px;border-radius:30px;font-size:14px;font-weight:500;box-shadow:0 4px 20px rgba(26,58,107,0.3);z-index:9999;white-space:nowrap">
+  ✓ Success!
+</div>
+
+</div><!-- /phone-wrap -->
+
+<script>
+  function go(screen) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + screen).classList.add('active');
+    // scroll to top
+    const c = document.querySelector('#screen-' + screen + ' .content');
+    if (c) c.scrollTop = 0;
+  }
+
+  function switchTab(el, tab) {
+    el.closest('.tabs').querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    ['products','depth','status'].forEach(t => {
+      const e = document.getElementById('tab-' + t);
+      if (e) e.style.display = (t === tab) ? 'block' : 'none';
+    });
+  }
+
+  function switchUpdateTab(el, tab) {
+    el.closest('.tabs').querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    ['ut-basic','ut-password','ut-otp'].forEach(t => {
+      const e = document.getElementById(t);
+      if (e) e.style.display = (t === tab) ? 'block' : 'none';
+    });
+  }
+
+  function switchDeTab(el, tab) {
+    el.closest('.tabs').querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    ['de-upload','de-records','de-report'].forEach(t => {
+      const e = document.getElementById(t);
+      if (e) e.style.display = (t === tab) ? 'block' : 'none';
+    });
+  }
+
+  // Joining form multi-step
+  function jfNext(step) {
+    [1,2,3,4].forEach(i => {
+      const el = document.getElementById('jf-step'+i);
+      if (el) el.style.display = (i === step) ? 'block' : 'none';
+      const c = document.getElementById('sCircle'+i);
+      if (c) {
+        c.classList.remove('active','done');
+        if (i < step) c.classList.add('done');
+        if (i === step) c.classList.add('active');
+      }
+      const l = document.getElementById('sLine'+i);
+      if (l) l.classList.toggle('done', i < step);
+    });
+  }
+
+  // Photo preview
+  function previewPhoto(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const div = document.getElementById('photoUpload');
+      div.innerHTML = '<img src="'+e.target.result+'" style="width:100%;height:100%;object-fit:cover;border-radius:var(--radius)" />';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // Auto-advance PIN inputs
+  document.addEventListener('input', function(e) {
+    if (e.target.classList.contains('pin-input') || e.target.classList.contains('otp-input')) {
+      if (e.target.value.length >= 1) {
+        const next = e.target.nextElementSibling;
+        if (next && (next.classList.contains('pin-input') || next.classList.contains('otp-input'))) next.focus();
+      }
+    }
+  });
+
+  // Toast notification
+  function showSuccess(fromScreen, toScreen, msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = '✓ ' + msg;
+    toast.style.display = 'block';
+    setTimeout(() => { toast.style.display = 'none'; go(toScreen); }, 1800);
+  }
+</script>
+</body>
+</html>
